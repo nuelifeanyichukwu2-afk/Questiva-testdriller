@@ -1,0 +1,37 @@
+name: Build Questiva Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm install
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+      - run: |
+          mkdir -p www
+          cp index.html www/index.html
+          if [ ! -d "android" ]; then
+            npx cap init "Questiva" "com.questiva.cbt" --web-dir=www
+            npx cap add android
+          else
+            npx cap sync android
+          fi
+      - run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: questiva-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
