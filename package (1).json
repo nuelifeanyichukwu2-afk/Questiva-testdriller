@@ -1,0 +1,11 @@
+{
+  "name": "questiva-jamb-cbt",
+  "version": "1.0.0",
+  "description": "Offline JAMB UTME CBT app (1998-2026) with TestDriller-style two-page flow",
+  "private": true,
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/android": "^6.0.0"
+  }
+}

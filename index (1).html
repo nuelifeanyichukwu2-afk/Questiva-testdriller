@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Questiva — Offline JAMB UTME CBT (1998–2026)</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #1f2630;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #2f81f7;
+      --accent-hover: #4794ff;
+      --success: #2ea043;
+      --danger: #f85149;
+      --border: #30363d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 16px; }
+    .container { max-width: 860px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 18px; gap: 12px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo { width: 38px; height: 38px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--accent); display: grid; place-items: center; font-weight: 800; color: #58a6ff; }
+    .timer { background: var(--surface); border: 1px solid var(--border); padding: 8px 14px; border-radius: 8px; font-weight: 700; font-variant-numeric: tabular-nums; color: #79c0ff; font-size: 1.05rem; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+    h2 { font-size: 1.05rem; margin-bottom: 10px; }
+    p.muted { color: var(--muted); font-size: 0.9rem; margin-bottom: 12px; line-height: 1.45; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .col { flex: 1; min-width: 150px; }
+    label.chip { display: flex; align-items: center; gap: 8px; background: var(--surface-2); border: 1px solid var(--border); padding: 9px 11px; border-radius: 8px; font-size: 0.88rem; cursor: pointer; }
+    label.field-label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 5px; }
+    select, input { width: 100%; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; font-size: 0.92rem; }
+    button { background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 10px 16px; font-weight: 600; cursor: pointer; font-size: 0.92rem; }
+    button:hover { background: var(--accent-hover); }
+    button.success { background: #238636; }
+    button.secondary { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+    button.danger { background: #da3633; }
+    code { background: var(--surface-2); padding: 2px 6px; border-radius: 4px; font-size: 0.85em; }
+    .badge { display: inline-block; font-size: 0.78rem; padding: 3px 9px; border-radius: 999px; background: rgba(46,160,67,0.15); color: #56d364; border: 1px solid rgba(46,160,67,0.4); }
+    .hidden { display: none !important; }
+
+    /* Exam Tab Styles */
+    .subject-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .sub-tab { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); padding: 8px 14px; border-radius: 8px; font-size: 0.88rem; cursor: pointer; }
+    .sub-tab.active { background: var(--accent); border-color: var(--accent); font-weight: 700; }
+    .option-btn { display: block; width: 100%; text-align: left; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); padding: 12px 14px; border-radius: 8px; margin-bottom: 8px; cursor: pointer; font-weight: 500; }
+    .option-btn.selected { background: #1b2b40; border-color: var(--accent); color: #79c0ff; }
+    .q-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+    .q-dot { width: 34px; height: 34px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 0.82rem; font-weight: 600; cursor: pointer; display: grid; place-items: center; }
+    .q-dot.answered { background: #1b3a2b; border-color: #2ea043; color: #7ee787; }
+    .q-dot.current { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(47,129,247,0.35); }
+    .exam-topbar { display: flex; justify-content: space-between; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; position: sticky; top: 8px; z-index: 10; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- ==================== PAGE 1: SETUP & ACTIVATION ==================== -->
+    <div id="setup-page">
+      <header>
+        <div class="brand">
+          <div class="logo">Q</div>
+          <div>
+            <div style="font-weight:700;font-size:1.2rem;">Questiva CBT</div>
+            <div style="font-size:0.8rem;color:var(--muted);">Offline JAMB UTME Setup (1998–2026)</div>
+          </div>
+        </div>
+        <span class="badge" id="status-badge">Trial Mode</span>
+      </header>
+
+      <!-- PalmPay Activation -->
+      <section class="card">
+        <h2>1. Activation (PalmPay — ₦3,000)</h2>
+        <p class="muted">Pay <strong>₦3,000</strong> via PalmPay to <code>8123800747</code>, confirm receipt on WhatsApp, and enter your activation code below.</p>
+        <div class="row">
+          <div class="col"><input type="text" id="code" placeholder="Enter code (e.g. QST-2026-1001)" style="margin-bottom:0;" /></div>
+          <button class="success" id="activate">Activate</button>
+        </div>
+        <div id="msg" class="muted" style="margin-top:8px;margin-bottom:0;"></div>
+      </section>
+
+      <!-- Exam Configuration -->
+      <section class="card">
+        <h2>2. Select Subjects (Use of English + 3 Electives)</h2>
+        <div class="grid">
+          <label class="chip"><input type="checkbox" checked disabled /> Use of English</label>
+          <label class="chip"><input type="checkbox" class="elec" value="Mathematics" checked /> Mathematics</label>
+          <label class="chip"><input type="checkbox" class="elec" value="Physics" checked /> Physics</label>
+          <label class="chip"><input type="checkbox" class="elec" value="Chemistry" checked /> Chemistry</label>
+          <label class="chip"><input type="checkbox" class="elec" value="Biology" /> Biology</label>
+          <label class="chip"><input type="checkbox" class="elec" value="Economics" /> Economics</label>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <label class="field-label" for="year">Exam Year (1998–2026)</label>
+            <select id="year"></select>
+          </div>
+          <div class="col">
+            <label class="field-label" for="duration">Exam Time (Minutes)</label>
+            <select id="duration">
+              <option value="120" selected>120 mins (2 Hours — Standard)</option>
+              <option value="90">90 mins (1 hr 30 mins)</option>
+              <option value="60">60 mins (1 Hour)</option>
+              <option value="30">30 mins (Quick Drill)</option>
+            </select>
+          </div>
+          <div class="col">
+            <label class="field-label" for="qcount">Questions per Subject</label>
+            <select id="qcount">
+              <option value="3" selected>3 (Demo Bank)</option>
+              <option value="10">10 Questions</option>
+              <option value="20">20 Questions</option>
+              <option value="40">40 Questions</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="setup-error" style="color:var(--danger);font-size:0.88rem;margin-bottom:10px;"></div>
+        <button id="start-exam" style="width:100%;padding:12px;font-size:1rem;">Start Exam →</button>
+      </section>
+
+      <!-- Admin Vault -->
+      <section class="card">
+        <h2>3. Admin Vault (PIN 0747)</h2>
+        <div class="row">
+          <div class="col"><input type="password" id="pin" placeholder="Enter Vault PIN" style="margin-bottom:0;" /></div>
+          <button class="secondary" id="unlock">Unlock Vault</button>
+        </div>
+        <div id="vault-msg" class="muted" style="margin-top:8px;margin-bottom:0;"></div>
+      </section>
+    </div>
+
+    <!-- ==================== PAGE 2: EXAM SCREEN ==================== -->
+    <div id="exam-page" class="hidden">
+      <div class="exam-topbar">
+        <div>
+          <div style="font-weight:700;font-size:1rem;" id="exam-meta">JAMB 2026</div>
+          <div style="font-size:0.78rem;color:var(--muted);" id="progress-meta">Question 1 of 3</div>
+        </div>
+        <div class="timer" id="exam-timer">02:00:00</div>
+      </div>
+
+      <div class="subject-tabs" id="subject-tabs"></div>
+
+      <section class="card">
+        <div style="font-size:0.82rem;color:#79c0ff;font-weight:700;margin-bottom:8px;" id="q-label">Use of English — Question 1</div>
+        <div style="font-size:1.05rem;line-height:1.5;margin-bottom:16px;" id="q-text"></div>
+        <div id="options-container"></div>
+
+        <div class="row" style="justify-content:space-between;margin-top:16px;">
+          <div class="row">
+            <button class="secondary" id="prev-q">← Previous</button>
+            <button id="next-q">Next →</button>
+          </div>
+          <button class="danger" id="submit-exam">Submit Exam</button>
+        </div>
+
+        <div class="q-nav" id="q-nav"></div>
+      </section>
+
+      <section class="card hidden" id="result-card">
+        <h2>Exam Result</h2>
+        <div id="score-summary" style="font-size:1.05rem;margin-bottom:12px;"></div>
+        <button class="secondary" id="back-to-setup">← Back to Setup Page</button>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const VAULT_PIN = "0747";
+    const yearEl = document.getElementById("year");
+    for (let y = 2026; y >= 1998; y--) {
+      const o = document.createElement("option");
+      o.value = y;
+      o.textContent = "JAMB " + y;
+      yearEl.appendChild(o);
+    }
+
+    // Sample offline question bank (expandable per subject)
+    const QUESTION_BANK = {
+      "Use of English": [
+        { q: "Choose the word opposite in meaning to 'RELUCTANT'.", opts: ["A. Willing", "B. Hesitant", "C. Afraid", "D. Slow"], ans: 0 },
+        { q: "The students congratulated the winner _____ his success.", opts: ["A. for", "B. on", "C. about", "D. over"], ans: 1 },
+        { q: "Identify the correctly spelled word.", opts: ["A. Accomodation", "B. Acommodation", "C. Accommodation", "D. Accomoddation"], ans: 2 }
+      ],
+      "Mathematics": [
+        { q: "If 2x + 5 = 15, find the value of x.", opts: ["A. 4", "B. 5", "C. 6", "D. 10"], ans: 1 },
+        { q: "Evaluate the derivative of y = 3x² with respect to x.", opts: ["A. 3x", "B. 6x", "C. 6x²", "D. 9x"], ans: 1 },
+        { q: "What is the value of sin(30°)?", opts: ["A. 1/2", "B. √3/2", "C. 1", "D. 0"], ans: 0 }
+      ],
+      "Physics": [
+        { q: "A body of mass 2 kg accelerates at 3 m/s². Find the net force.", opts: ["A. 5 N", "B. 6 N", "C. 1.5 N", "D. 9 N"], ans: 1 },
+        { q: "What is the SI unit of electrical resistance?", opts: ["A. Volt", "B. Ampere", "C. Ohm", "D. Watt"], ans: 2 },
+        { q: "The rate of change of velocity is called _____.", opts: ["A. Speed", "B. Momentum", "C. Acceleration", "D. Force"], ans: 2 }
+      ],
+      "Chemistry": [
+        { q: "What is the atomic number of Carbon?", opts: ["A. 6", "B. 8", "C. 12", "D. 14"], ans: 0 },
+        { q: "Which gas is evolved when an acid reacts with a carbonate?", opts: ["A. Oxygen", "B. Hydrogen", "C. Carbon (IV) oxide", "D. Nitrogen"], ans: 2 },
+        { q: "A solution with pH 7 is described as _____.", opts: ["A. Acidic", "B. Basic", "C. Neutral", "D. Alkaline"], ans: 2 }
+      ],
+      "Biology": [
+        { q: "The powerhouse of the cell is the _____.", opts: ["A. Nucleus", "B. Ribosome", "C. Mitochondrion", "D. Golgi body"], ans: 2 },
+        { q: "Photosynthesis takes place in the _____.", opts: ["A. Chloroplast", "B. Cytoplasm", "C. Vacuole", "D. Cell wall"], ans: 0 },
+        { q: "Which blood group is the universal donor?", opts: ["A. A", "B. B", "C. AB", "D. O"], ans: 3 }
+      ],
+      "Economics": [
+        { q: "The basic economic problem is _____.", opts: ["A. Money", "B. Scarcity", "C. Taxation", "D. Banking"], ans: 1 },
+        { q: "Demand curve normally slopes _____.", opts: ["A. Upward", "B. Downward", "C. Horizontally", "D. Vertically"], ans: 1 },
+        { q: "Reward for capital is _____.", opts: ["A. Rent", "B. Wages", "C. Interest", "D. Profit"], ans: 2 }
+      ]
+    };
+
+    // Setup Page Activation & Vault
+    document.getElementById("activate").onclick = () => {
+      const c = document.getElementById("code").value.trim().toUpperCase();
+      if (c.startsWith("QST-") && c.length >= 8) {
+        document.getElementById("status-badge").textContent = "Activated";
+        document.getElementById("msg").textContent = `Activated offline with ${c}.`;
+      } else {
+        document.getElementById("msg").textContent = "Enter a valid QST- activation code.";
+      }
+    };
+
+    document.getElementById("unlock").onclick = () => {
+      const p = document.getElementById("pin").value.trim();
+      document.getElementById("vault-msg").textContent = p === VAULT_PIN
+        ? "Vault unlocked (PIN 0747 verified) — 2,000 codes available."
+        : "Wrong PIN.";
+    };
+
+    // Exam State
+    let selectedSubjects = [];
+    let currentSubject = "";
+    let currentIndex = 0;
+    let userAnswers = {};
+    let remainingSec = 7200;
+    let timerId = null;
+
+    function formatTime(s) {
+      const h = String(Math.floor(s / 3600)).padStart(2, "0");
+      const m = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+      const sec = String(s % 60).padStart(2, "0");
+      return `${h}:${m}:${sec}`;
+    }
+
+    function startTimer(minutes) {
+      clearInterval(timerId);
+      remainingSec = minutes * 60;
+      document.getElementById("exam-timer").textContent = formatTime(remainingSec);
+      timerId = setInterval(() => {
+        if (remainingSec > 0) {
+          remainingSec--;
+          document.getElementById("exam-timer").textContent = formatTime(remainingSec);
+        } else {
+          clearInterval(timerId);
+          finishExam();
+        }
+      }, 1000);
+    }
+
+    function renderSubjectTabs() {
+      const wrap = document.getElementById("subject-tabs");
+      wrap.innerHTML = "";
+      selectedSubjects.forEach(sub => {
+        const btn = document.createElement("button");
+        btn.className = "sub-tab" + (sub === currentSubject ? " active" : "");
+        btn.textContent = sub;
+        btn.onclick = () => {
+          currentSubject = sub;
+          currentIndex = 0;
+          renderSubjectTabs();
+          renderQuestion();
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderQuestion() {
+      const list = QUESTION_BANK[currentSubject] || [];
+      const item = list[currentIndex];
+      if (!item) return;
+
+      document.getElementById("q-label").textContent = `${currentSubject} — Question ${currentIndex + 1} of ${list.length}`;
+      document.getElementById("progress-meta").textContent = `Question ${currentIndex + 1} of ${list.length}`;
+      document.getElementById("q-text").textContent = item.q;
+
+      const optWrap = document.getElementById("options-container");
+      optWrap.innerHTML = "";
+      const key = `${currentSubject}_${currentIndex}`;
+      item.opts.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn" + (userAnswers[key] === idx ? " selected" : "");
+        btn.textContent = optText;
+        btn.onclick = () => {
+          userAnswers[key] = idx;
+          renderQuestion();
+        };
+        optWrap.appendChild(btn);
+      });
+
+      const nav = document.getElementById("q-nav");
+      nav.innerHTML = "";
+      list.forEach((_, idx) => {
+        const d = document.createElement("button");
+        const k = `${currentSubject}_${idx}`;
+        d.className = "q-dot" + (userAnswers[k] !== undefined ? " answered" : "") + (idx === currentIndex ? " current" : "");
+        d.textContent = idx + 1;
+        d.onclick = () => { currentIndex = idx; renderQuestion(); };
+        nav.appendChild(d);
+      });
+    }
+
+    function finishExam() {
+      clearInterval(timerId);
+      let correct = 0, total = 0;
+      selectedSubjects.forEach(sub => {
+        const list = QUESTION_BANK[sub] || [];
+        list.forEach((item, idx) => {
+          total++;
+          if (userAnswers[`${sub}_${idx}`] === item.ans) correct++;
+        });
+      });
+      document.getElementById("score-summary").innerHTML =
+        `You scored <strong>${correct} / ${total}</strong> (${Math.round((correct / total) * 100)}%).`;
+      document.getElementById("result-card").classList.remove("hidden");
+    }
+
+    // Start Exam button -> switches to Page 2 (Exam Screen)
+    document.getElementById("start-exam").onclick = () => {
+      const electives = [...document.querySelectorAll(".elec:checked")].map(e => e.value);
+      if (electives.length !== 3) {
+        document.getElementById("setup-error").textContent = "Please select exactly 3 elective subjects.";
+        return;
+      }
+      document.getElementById("setup-error").textContent = "";
+      selectedSubjects = ["Use of English", ...electives];
+      currentSubject = selectedSubjects[0];
+      currentIndex = 0;
+      userAnswers = {};
+
+      document.getElementById("exam-meta").textContent = `JAMB ${yearEl.value} — ${document.getElementById("qcount").value} Qs/subject`;
+      document.getElementById("result-card").classList.add("hidden");
+      document.getElementById("setup-page").classList.add("hidden");
+      document.getElementById("exam-page").classList.remove("hidden");
+
+      startTimer(Number(document.getElementById("duration").value));
+      renderSubjectTabs();
+      renderQuestion();
+    };
+
+    document.getElementById("prev-q").onclick = () => {
+      if (currentIndex > 0) { currentIndex--; renderQuestion(); }
+    };
+    document.getElementById("next-q").onclick = () => {
+      const list = QUESTION_BANK[currentSubject] || [];
+      if (currentIndex < list.length - 1) { currentIndex++; renderQuestion(); }
+    };
+    document.getElementById("submit-exam").onclick = finishExam;
+
+    document.getElementById("back-to-setup").onclick = () => {
+      clearInterval(timerId);
+      document.getElementById("exam-page").classList.add("hidden");
+      document.getElementById("setup-page").classList.remove("hidden");
+    };
+  </script>
+</body>
+</html>
